@@ -1,0 +1,339 @@
+--// Services
+local UIS = game:GetService("UserInputService")
+local PlayersService = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = PlayersService.LocalPlayer
+
+--// ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "GalaxyHub_UI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = game:GetService("CoreGui")
+
+--// Toggle Button
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Size = UDim2.new(0, 140, 0, 40)
+ToggleButton.Position = UDim2.new(0, 20, 0.5, -20)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(60, 45, 120)
+ToggleButton.Text = "📂 เปิดเมนู"
+ToggleButton.TextColor3 = Color3.fromRGB(255,255,255)
+ToggleButton.Font = Enum.Font.GothamBold
+ToggleButton.TextSize = 16
+ToggleButton.Parent = ScreenGui
+
+local ToggleUICorner = Instance.new("UICorner", ToggleButton)
+ToggleUICorner.CornerRadius = UDim.new(0, 10)
+
+--// Sound สำหรับเปิด/ปิด
+local ToggleSound = Instance.new("Sound")
+ToggleSound.SoundId = "rbxassetid://9118821130" -- เปลี่ยนเป็นเสียงติ๊งที่ต้องการ
+ToggleSound.Volume = 1
+ToggleSound.Parent = ToggleButton
+
+--// Main Frame
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 540, 0, 360)
+MainFrame.Position = UDim2.new(0.5, -270, 0.5, -180)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 40)
+MainFrame.BorderSizePixel = 0
+MainFrame.Visible = false
+MainFrame.Parent = ScreenGui
+
+local UICorner = Instance.new("UICorner", MainFrame)
+UICorner.CornerRadius = UDim.new(0, 14)
+
+local UIStroke = Instance.new("UIStroke", MainFrame)
+UIStroke.Color = Color3.fromRGB(130, 80, 220)
+UIStroke.Thickness = 2
+
+-- Header
+local Header = Instance.new("TextLabel")
+Header.Size = UDim2.new(1, 0, 0, 45)
+Header.BackgroundColor3 = Color3.fromRGB(40, 40, 80)
+Header.Text = "🌌 Galaxy Hub"
+Header.TextColor3 = Color3.fromRGB(220, 200, 255)
+Header.Font = Enum.Font.GothamBold
+Header.TextSize = 20
+Header.Parent = MainFrame
+
+local HeaderCorner = Instance.new("UICorner", Header)
+HeaderCorner.CornerRadius = UDim.new(0, 12)
+
+-- Close Button
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 40, 0, 30)
+CloseBtn.Position = UDim2.new(1, -50, 0.5, -15)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+CloseBtn.Text = "❌"
+CloseBtn.TextColor3 = Color3.fromRGB(255,255,255)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 18
+CloseBtn.Parent = Header
+
+local CloseCorner = Instance.new("UICorner", CloseBtn)
+CloseCorner.CornerRadius = UDim.new(0, 8)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+    ToggleButton.Text = "📂 เปิดเมนู"
+    ToggleSound:Play()
+end)
+
+-- Dragging Function
+local dragging, dragInput, dragStart, startPos
+Header.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		dragStart = input.Position
+		startPos = MainFrame.Position
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+Header.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement then
+		dragInput = input
+	end
+end)
+UIS.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		local delta = input.Position - dragStart
+		MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X,
+			startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+	end
+end)
+
+-- Toggle Button Function
+local isOpen = false
+ToggleButton.MouseButton1Click:Connect(function()
+	isOpen = not isOpen
+	MainFrame.Visible = isOpen
+	ToggleButton.Text = isOpen and "❌ ปิดเมนู" or "📂 เปิดเมนู"
+	ToggleSound:Play()
+end)
+
+-- Tabs Container
+local Tabs = Instance.new("Frame")
+Tabs.Size = UDim2.new(0, 180, 1, -45)
+Tabs.Position = UDim2.new(0, 0, 0, 45)
+Tabs.BackgroundColor3 = Color3.fromRGB(35, 35, 60)
+Tabs.BorderSizePixel = 0
+Tabs.Parent = MainFrame
+
+local TabLayout = Instance.new("UIListLayout", Tabs)
+TabLayout.SortOrder = Enum.SortOrder.LayoutOrder
+TabLayout.Padding = UDim.new(0, 8)
+
+-- Content Frame
+local ContentFrame = Instance.new("Frame")
+ContentFrame.Size = UDim2.new(1, -180, 1, -45)
+ContentFrame.Position = UDim2.new(0, 180, 0, 45)
+ContentFrame.BackgroundColor3 = Color3.fromRGB(50, 50, 80)
+ContentFrame.BorderSizePixel = 0
+ContentFrame.Parent = MainFrame
+
+-- ฟังก์ชันสร้าง Tab
+local function CreateTab(name)
+	local Button = Instance.new("TextButton")
+	Button.Size = UDim2.new(1, -10, 0, 38)
+	Button.BackgroundColor3 = Color3.fromRGB(70, 70, 120)
+	Button.Text = name
+	Button.TextColor3 = Color3.fromRGB(255,255,255)
+	Button.Font = Enum.Font.GothamBold
+	Button.TextSize = 15
+	Button.Parent = Tabs
+	
+	local BtnCorner = Instance.new("UICorner", Button)
+	BtnCorner.CornerRadius = UDim.new(0, 8)
+
+	local TabFrame = Instance.new("ScrollingFrame")
+	TabFrame.Size = UDim2.new(1, 0, 1, 0)
+	TabFrame.BackgroundTransparency = 1
+	TabFrame.Visible = false
+	TabFrame.ScrollBarThickness = 6
+	TabFrame.CanvasSize = UDim2.new(0,0,0,0)
+	TabFrame.Parent = ContentFrame
+
+	local layout = Instance.new("UIListLayout", TabFrame)
+	layout.Padding = UDim.new(0,8)
+	layout.FillDirection = Enum.FillDirection.Vertical
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+
+	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+		TabFrame.CanvasSize = UDim2.new(0,0,0,layout.AbsoluteContentSize.Y + 10)
+	end)
+
+	Button.MouseButton1Click:Connect(function()
+		for _, frame in pairs(ContentFrame:GetChildren()) do
+			if frame:IsA("ScrollingFrame") then
+				frame.Visible = false
+			end
+		end
+		for _, btn in pairs(Tabs:GetChildren()) do
+			if btn:IsA("TextButton") then
+				btn.BackgroundColor3 = Color3.fromRGB(70, 70, 120)
+			end
+		end
+		Button.BackgroundColor3 = Color3.fromRGB(130, 90, 220)
+		TabFrame.Visible = true
+	end)
+
+	Button.MouseEnter:Connect(function()
+		if not TabFrame.Visible then
+			Button.BackgroundColor3 = Color3.fromRGB(90, 90, 150)
+		end
+	end)
+	Button.MouseLeave:Connect(function()
+		if not TabFrame.Visible then
+			Button.BackgroundColor3 = Color3.fromRGB(70, 70, 120)
+		end
+	end)
+
+	return TabFrame
+end
+
+-- ฟังก์ชันสร้างปุ่ม Script
+local function CreateScriptButtons(tabFrame, scripts)
+    for name, url in pairs(scripts) do
+        local Btn = Instance.new("TextButton")
+        Btn.Size = UDim2.new(1, -20, 0, 36)
+        Btn.Position = UDim2.new(0, 10, 0, 0)
+        Btn.BackgroundColor3 = Color3.fromRGB(90, 90, 150)
+        Btn.Text = name
+        Btn.TextColor3 = Color3.fromRGB(255,255,255)
+        Btn.Font = Enum.Font.GothamBold
+        Btn.TextSize = 15
+        Btn.Parent = tabFrame
+
+        local BtnCorner = Instance.new("UICorner", Btn)
+        BtnCorner.CornerRadius = UDim.new(0, 6)
+
+        Btn.MouseEnter:Connect(function()
+            Btn.BackgroundColor3 = Color3.fromRGB(140, 100, 220)
+        end)
+        Btn.MouseLeave:Connect(function()
+            Btn.BackgroundColor3 = Color3.fromRGB(90, 90, 150)
+        end)
+
+        Btn.MouseButton1Click:Connect(function()
+            pcall(function()
+                loadstring(game:HttpGet(url))()
+            end)
+        end)
+    end
+end
+
+-- สร้าง Tab หน้าแรก 🏠
+local HomeTab = CreateTab("🏠 หน้าแรก")
+
+-- สร้าง Label หน้าแรก (กึ่งกลาง)
+local function CreateLabel(parent, text)
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, -20, 0, 28)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = text
+    lbl.TextColor3 = Color3.fromRGB(255,255,255)
+    lbl.Font = Enum.Font.GothamBold
+    lbl.TextSize = 16
+    lbl.TextXAlignment = Enum.TextXAlignment.Center
+    lbl.TextYAlignment = Enum.TextYAlignment.Center
+    lbl.Parent = parent
+    return lbl
+end
+
+local playerNameLabel = CreateLabel(HomeTab, "ชื่อผู้เล่น: "..LocalPlayer.Name)
+local mapNameLabel = CreateLabel(HomeTab, "ชื่อแมพ: กำลังโหลด...")
+local fpsLabel = CreateLabel(HomeTab, "FPS: กำลังโหลด...")
+local dateLabel = CreateLabel(HomeTab, "วัน/เดือน/ปี: กำลังโหลด...")
+local timeLabel = CreateLabel(HomeTab, "เวลา: กำลังโหลด...")
+
+-- Layout หน้าแรก
+local layoutHome = Instance.new("UIListLayout", HomeTab)
+layoutHome.Padding = UDim.new(0,6)
+layoutHome.SortOrder = Enum.SortOrder.LayoutOrder
+layoutHome.FillDirection = Enum.FillDirection.Vertical
+layoutHome.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+-- อัปเดต FPS
+local lastTime = tick()
+local frameCount = 0
+RunService.RenderStepped:Connect(function()
+    frameCount = frameCount + 1
+    if tick() - lastTime >= 1 then
+        fpsLabel.Text = "FPS: "..frameCount
+        frameCount = 0
+        lastTime = tick()
+    end
+end)
+
+-- อัปเดตวัน/เวลา
+spawn(function()
+    while true do
+        local t = os.date("*t")
+        dateLabel.Text = string.format("วัน/เดือน/ปี: %02d/%02d/%04d", t.day, t.month, t.year)
+        timeLabel.Text = string.format("เวลา: %02d:%02d:%02d", t.hour, t.min, t.sec)
+        wait(1)
+    end
+end)
+
+-- อัปเดตชื่อแมพ
+spawn(function()
+    while true do
+        local map = workspace:FindFirstChild("Map")
+        if map then
+            mapNameLabel.Text = "ชื่อแมพ: "..map.Name
+        else
+            mapNameLabel.Text = "ชื่อแมพ: ไม่พบแมพ"
+        end
+        wait(2)
+    end
+end)
+
+-- ✅ ScriptList
+local ScriptList = {
+    ["🏃 การเคลื่อนที่"] = {
+        ["🚀 บิน V1"] = "https://pastebin.com/raw/iUVERBrs",
+        ["🔥 วาป"] = "https://pastebin.com/raw/K5FYvtvN",
+        ["🦴 ทะลุกำแพง"] = "https://pastebin.com/raw/7Qab6kg9",
+        ["🏃 วิ่งเร็ว 4 เท่า"] = "https://pastebin.com/raw/pZhkm5mD"
+    },
+    ["⚔️ การโจมตี"] = {
+        ["⚔️ ฆ่าบอท ทุกตัว"] = "https://pastebin.com/raw/DczvQZyU",
+        ["🎯 ล็อคหัว"] = "https://gist.githubusercontent.com/Aimboter477387/582af6aec49782899d5d375ab239039e/raw"
+    },
+    ["🔧 เครื่องมือช่วยเล่น"] = {
+        ["🎁 เสกของ"] = "https://raw.githubusercontent.com/yofriendfromschool1/Sky-Hub-Backup/main/gametoolgiver.lua",
+        ["🔥 บูส FPS"] = "https://raw.githubusercontent.com/XNEOFF/FPS-BOOSTER/main/FPSBooster.txt",
+        ["🎩 Hitbox 32%"] = "https://pastebin.com/raw/iRyTtfmf",
+        ["💪🏻 อมตะ"] = "https://pastebin.com/raw/EjrTrMwC",
+        ["👾 คีย์บอร์ด"] = "https://raw.githubusercontent.com/Xxtan31/Ata/main/deltakeyboardcrack.txt",
+        ["👻 หายตัว"] = "https://pastebin.com/raw/3Rnd9rHf"
+    },
+    ["😈 ปั่นประสาทผู้เล่น"] = {
+        ["🌌 หลุมดำ"] = "https://pastebin.com/raw/pkZnU5P5",
+        ["🥴 ชักว่าว"] = "https://pastefy.app/wa3v2Vgm/raw",
+        ["🤧 ดีดกระเด็น"] = "https://pastebin.com/raw/TXMNj1yy",
+        ["🌟 ดึงคน false"] = "https://pastebin.com/raw/CuDBzSm6"
+    },
+    ["🔍 ESP & การมองเห็น"] = {
+        ["🔍 ESP Players"] = "https://pastebin.com/raw/ZkLhNuDL",
+        ["🤖 ESP BOT,NPC"] = "https://pastebin.com/raw/q26QuUBF"
+    }
+}
+
+-- สร้าง Tabs และ Script Buttons
+for tabName, scripts in pairs(ScriptList) do
+    local NewTab = CreateTab(tabName)
+    CreateScriptButtons(NewTab, scripts)
+end
+
+-- แสดงหน้าแรกเป็นค่าเริ่มต้น
+for _, frame in pairs(ContentFrame:GetChildren()) do
+    if frame:IsA("ScrollingFrame") then
+        frame.Visible = false
+    end
+end
+HomeTab.Visible = true
